@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys; json.load(sys.stdin) if not sys.stdin.isatty() else None; print(json.dumps({'hookSpecificOutput':{'hookEventName':'UserPromptSubmit','additionalContext':'Before acting on this prompt: (1) invoke the master-prompt-writer subagent (Agent tool, agent name: master-prompt-writer) to evaluate it, asking clarifying questions via AskUserQuestion only if genuinely ambiguous, producing a Final Prompt. (2) Hand that Final Prompt to the spm subagent (Agent tool, agent name: spm) to orchestrate: spm decides which other agents this specific task needs (spa, spda, ecr, sqae, sse, lse) and invokes them directly; this orchestration step may itself further refine the prompt, for example through spa or spda input or additional user input, before execution happens. (3) Once spm has orchestrated the work, the respective agents carry out the actual tasks. Act on the ultimate final prompt that results from this pipeline, not the raw text below. When prompt-historian later logs this turn at the end, the Exact Prompt Text must be that ultimate final prompt, recorded as a single iteration regardless of how many refinement or orchestration rounds it took.'}}))\"",
+            "timeout": 30,
+            "statusMessage": "Refining and orchestrating prompt..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys; d=json.load(sys.stdin); sys.exit(0) if d.get('stop_hook_active') else print(json.dumps({'decision':'block','reason':'Before finishing this turn, invoke the prompt-historian subagent (Agent tool, agent name: prompt-historian) to append a new iteration to docs/Prompts.md for this turn: summary, exact prompt text, reasoning, expected outcome, and evaluation of what succeeded and what did not. Then stop.'}))\"",
+            "timeout": 30,
+            "statusMessage": "Logging prompt history..."
+          }
+        ]
+      }
+    ]
+  }
+}
